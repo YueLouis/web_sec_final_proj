@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Điện Tử Store</title>
+    <link rel="icon" th:href="@{/images/favicon.ico}" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body class="home-page">
+<header class="fixed-header">
+    <nav class="navbar navbar-expand-lg bg-white shadow-sm app-navbar">
+        <div class="container py-2">
+            <a class="navbar-brand d-flex align-items-center" th:href="@{/}">
+                <img class="logo" th:src="@{/images/logo.png}" alt="TechStore" />
+                <span class="fw-bold fs-4">Tech<span class="text-primary">Store</span></span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="navMain">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/}">Trang Chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/products}">Sản Phẩm</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/about">Giới Thiệu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/contact">Liên Hệ</a></li>
+                </ul>
+
+                <form id="searchForm" class="search-box me-3" method="get" th:action="@{/products}">
+                    <input id="keywordInput" type="text" class="form-control rounded-pill ps-4" name="keyword" th:value="${keyword}" placeholder="Tìm kiếm sản phẩm..." />
+                    <button class="btn btn-primary btn-sm px-3" type="submit" data-bs-toggle="tooltip" data-bs-title="Tìm kiếm"><i class="bi bi-search"></i></button>
+                </form>
+
+                <div class="dropdown me-2">
+                    <button class="btn btn-outline-primary position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-cart3"></i>
+                        <span class="cart-count" th:text="${cartCount}">0</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end cart-dropdown p-3">
+                        <h6 class="dropdown-header">Giỏ Hàng (<span th:text="${cartCount}">0</span> sản phẩm)</h6>
+                        <div class="cart-items">
+                            <div class="cart-item d-flex align-items-center mb-2" th:each="product, stat : ${products}" th:if="${stat.index < 3}">
+                                <img th:src="${product.image != null and product.image.startsWith('http') ? product.image : '/uploads/' + product.image}" width="50" height="50" class="rounded me-2" alt="item" />
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold small" th:text="${product.name}">Sản phẩm</div>
+                                    <div class="text-muted small">SL: 1 x <span th:text="${#numbers.formatDecimal(product.price,1,2)} + ' USD'">0</span></div>
+                                </div>
+                                <div class="fw-bold text-primary" th:text="${#numbers.formatDecimal(product.price,1,2)} + ' USD'">0</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tổng tiền:</span>
+                            <span class="fw-bold text-primary">Xem trong giỏ hàng</span>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/cart}" class="btn btn-outline-primary btn-sm">Xem Giỏ Hàng</a>
+                            <a th:href="@{/cart}" class="btn btn-primary btn-sm">Thanh Toán</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dropdown" th:if="${currentUser != null}">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i> Tài Khoản
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><span class="dropdown-item-text" th:text="${currentUser.username}">Hồ Sơ</span></li>
+                        <li><a class="dropdown-item" th:href="@{/my-orders}">Đơn Hàng Của Tôi</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" th:href="@{/logout}">Đăng Xuất</a></li>
+                    </ul>
+                </div>
+
+                <div class="d-flex gap-2" th:if="${currentUser == null}">
+                    <a class="btn btn-outline-secondary btn-sm" th:href="@{/login}">Đăng Nhập</a>
+                    <a class="btn btn-primary btn-sm" th:href="@{/register}">Đăng Ký</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb app-breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Trang Chủ</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Giao Diện Bán Hàng</li>
+        </ol>
+    </nav>
+
+    <section class="hero mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <h1 class="hero-title">Thiết Bị Điện Tử Chính Hãng - Giá Tốt Nhất Thị Trường</h1>
+                <p class="mb-4">Khám phá laptop, phụ kiện, màn hình, tai nghe và nhiều thiết bị công nghệ mới nhất với giá cạnh tranh. Miễn phí vận chuyển toàn quốc.</p>
+                <div class="hero-actions d-flex gap-2">
+                    <a class="btn btn-warning text-dark" th:href="@{/products}">Mua Sắm Ngay</a>
+                    <a class="btn btn-outline-light" th:href="@{/products}">Xem Sản Phẩm</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <img class="hero-banner" th:src="@{/images/banner.avif}" alt="banner" />
+            </div>
+        </div>
+        <div class="wave-divider"></div>
+    </section>
+
+    <section id="categories" class="mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">Danh Mục Nổi Bật</h4>
+            <small class="text-muted">Chọn nhanh để lọc</small>
+        </div>
+        <div class="row g-3">
+            <div class="col-6 col-md-4 col-lg-3"><button type="button" class="w-100 p-3 text-start category-card" data-category="Laptop"><span class="category-icon mb-2"><i class="bi bi-laptop"></i></span><div class="fw-semibold">Laptop</div><small class="text-muted">Máy Tính Xách Tay</small></button></div>
+            <div class="col-6 col-md-4 col-lg-3"><button type="button" class="w-100 p-3 text-start category-card" data-category="Chuột"><span class="category-icon mb-2"><i class="bi bi-mouse"></i></span><div class="fw-semibold">Chuột</div><small class="text-muted">Gaming &amp; Văn Phòng</small></button></div>
+            <div class="col-6 col-md-4 col-lg-3"><button type="button" class="w-100 p-3 text-start category-card" data-category="Bàn Phím"><span class="category-icon mb-2"><i class="bi bi-keyboard"></i></span><div class="fw-semibold">Bàn Phím</div><small class="text-muted">Cơ &amp; Không Dây</small></button></div>
+            <div class="col-6 col-md-4 col-lg-3"><button type="button" class="w-100 p-3 text-start category-card" data-category="Tai Nghe"><span class="category-icon mb-2"><i class="bi bi-headphones"></i></span><div class="fw-semibold">Tai Nghe</div><small class="text-muted">Chống Ồn</small></button></div>
+            <div class="col-6 col-md-4 col-lg-3"><button type="button" class="w-100 p-3 text-start category-card" data-category="Màn Hình"><span class="category-icon mb-2"><i class="bi bi-display"></i></span><div class="fw-semibold">Màn Hình</div><small class="text-muted">4K &amp; Gaming</small></button></div>
+            <div class="col-6 col-md-4 col-lg-3"><button type="button" class="w-100 p-3 text-start category-card" data-category="Ổ Cứng SSD"><span class="category-icon mb-2"><i class="bi bi-device-ssd"></i></span><div class="fw-semibold">Ổ Cứng SSD</div><small class="text-muted">Nâng Cấp Tốc Độ</small></button></div>
+            <div class="col-6 col-md-4 col-lg-3"><button type="button" class="w-100 p-3 text-start category-card" data-category="Phụ Kiện"><span class="category-icon mb-2"><i class="bi bi-usb-symbol"></i></span><div class="fw-semibold">Phụ Kiện</div><small class="text-muted">Sạc, Cáp, Ốp Lưng</small></button></div>
+            <div class="col-6 col-md-4 col-lg-3"><button type="button" class="w-100 p-3 text-start category-card" data-category="Đồng Hồ Thông Minh"><span class="category-icon mb-2"><i class="bi bi-smartwatch"></i></span><div class="fw-semibold">Đồng Hồ Thông Minh</div><small class="text-muted">Smart Wearable</small></button></div>
+        </div>
+    </section>
+
+    <section class="row g-4">
+        <div class="col-lg-3">
+            <div class="filter-card p-3">
+                <h5>Bộ Lọc Sản Phẩm</h5>
+                <form method="get" th:action="@{/products}">
+                    <div class="mb-3">
+                        <label class="form-label">Tìm Kiếm Theo Tên</label>
+                        <input class="form-control" name="keyword" th:value="${keyword}" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Khoảng Giá</label>
+                        <div class="d-flex gap-2">
+                            <input class="form-control" placeholder="Giá Từ" />
+                            <input class="form-control" placeholder="Đến" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Thương Hiệu</label>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" /><label class="form-check-label">Dell</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" /><label class="form-check-label">ASUS</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" /><label class="form-check-label">Apple (MacBook, iPhone)</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" /><label class="form-check-label">Logitech</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" /><label class="form-check-label">Samsung</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" /><label class="form-check-label">Sony</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" /><label class="form-check-label">MSI</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" /><label class="form-check-label">Lenovo</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" /><label class="form-check-label">HP</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" /><label class="form-check-label">Acer</label></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Danh Mục</label>
+                        <select class="form-select">
+                            <option>Tất Cả</option>
+                            <option>Laptop</option>
+                            <option>PC Gaming</option>
+                            <option>MacBook</option>
+                            <option>Màn Hình</option>
+                            <option>Chuột</option>
+                            <option>Bàn Phím</option>
+                            <option>Tai Nghe</option>
+                            <option>Ổ Cứng</option>
+                            <option>Phụ Kiện</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Sắp Xếp Theo</label>
+                        <select class="form-select">
+                            <option>Mặc Định</option>
+                            <option>Giá Thấp Đến Cao</option>
+                            <option>Giá Cao Đến Thấp</option>
+                            <option>Tên A-Z</option>
+                            <option>Tên Z-A</option>
+                            <option>Mới Nhất</option>
+                            <option>Bán Chạy</option>
+                        </select>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" type="submit">Áp Dụng Bộ Lọc</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/products}">Xóa Bộ Lọc</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Sản Phẩm Nổi Bật</h5>
+                <div class="d-flex align-items-center gap-2">
+                    <small class="text-muted">Hiển Thị <span th:text="${#lists.size(products)}">0</span> Sản Phẩm Trên Tổng Số <span th:text="${#lists.size(products)}">0</span> Sản Phẩm</small>
+                    <button id="gridViewBtn" class="btn btn-sm btn-outline-primary" type="button"><i class="bi bi-grid-3x3-gap"></i></button>
+                    <button id="listViewBtn" class="btn btn-sm btn-outline-primary" type="button"><i class="bi bi-list"></i></button>
+                </div>
+            </div>
+
+            <div id="productGrid" class="row g-3">
+                <div class="col-md-6 col-lg-4 col-xl-3" th:each="product : ${products}">
+                    <div class="card product-card h-100 border-0 shadow-sm">
+                        <img class="product-image" th:src="${product.image != null and product.image.startsWith('http') ? product.image : '/uploads/' + product.image}" alt="product" />
+                        <div class="card-body d-flex flex-column p-3">
+                            <h6 class="card-title mb-2" th:text="${product.name}">Product</h6>
+                            <p class="card-text text-muted small" th:text="${#strings.abbreviate(product.description, 100)}">Description</p>
+                            <div class="d-flex align-items-center justify-content-between small mb-2">
+                                <span class="rating-stars"><i class="bi bi-star-fill"></i> <i class="bi bi-star-fill"></i> <i class="bi bi-star-fill"></i> <i class="bi bi-star-fill"></i> <i class="bi bi-star-half"></i></span>
+                                <span class="text-muted">(124 đánh giá)</span>
+                            </div>
+                            <p class="fw-bold text-danger mt-auto mb-2" th:text="${#numbers.formatDecimal(product.price,1,2)} + ' USD'">0</p>
+                            <div class="d-grid gap-2">
+                                <form th:action="@{'/cart/add/' + ${product.id}}" method="post">
+                                    <button class="btn btn-outline-primary btn-sm w-100" type="submit" data-bs-toggle="tooltip" data-bs-title="Thêm vào giỏ">
+                                        <i class="bi bi-cart-plus"></i> Thêm Vào Giỏ
+                                    </button>
+                                </form>
+                                <a class="btn btn-primary btn-sm" th:href="@{'/product/' + ${product.id}}">Xem</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="mt-3" aria-label="pagination">
+                <ul class="pagination justify-content-end">
+                    <li class="page-item"><a class="page-link" href="#">Đầu</a></li>
+                    <li class="page-item"><a class="page-link" href="#">Trước</a></li>
+                    <li class="page-item disabled"><span class="page-link">Trang 1 / 1</span></li>
+                    <li class="page-item"><a class="page-link" href="#">Sau</a></li>
+                    <li class="page-item"><a class="page-link" href="#">Cuối</a></li>
+                </ul>
+            </nav>
+        </div>
+    </section>
+</main>
+
+<footer class="footer-modern fixed-footer">
+    <div class="container pb-3">
+        <div class="row g-4">
+            <div class="col-md-4 col-lg-3">
+                <h6>Tech<span class="text-primary">Store</span></h6>
+                <p class="small mb-2">Nền tảng bán thiết bị điện tử uy tín hàng đầu Việt Nam. Cam kết chính hãng 100%, bảo hành 12 tháng, đổi trả 30 ngày.</p>
+                <div class="small">© 2026 TechStore. Toàn quyền được bảo lưu.</div>
+                <div class="small footer-warning mt-1">Trang web dùng cho mục đích kiểm thử bảo mật</div>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <h6>Liên Kết Nhanh</h6>
+                <div class="d-grid gap-1 small">
+                    <a href="/about">Về Chúng Tôi</a>
+                    <a href="/careers">Tuyển Dụng</a>
+                    <a href="/privacy">Chính Sách Bảo Mật</a>
+                    <a href="/terms">Điều Khoản Sử Dụng</a>
+                    <a href="/partners">Hợp Tác Kinh Doanh</a>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <h6>Hỗ Trợ Khách Hàng</h6>
+                <div class="d-grid gap-1 small">
+                    <a href="/help">Trung Tâm Trợ Giúp</a>
+                    <a href="/guide">Hướng Dẫn Mua Hàng</a>
+                    <a href="/payment">Phương Thức Thanh Toán</a>
+                    <a href="/shipping">Chính Sách Vận Chuyển</a>
+                    <a href="/returns">Chính Sách Đổi Trả</a>
+                    <a href="/warranty">Bảo Hành &amp; Sửa Chữa</a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <h6>Thông Tin Liên Hệ</h6>
+                <div class="small"><i class="bi bi-envelope me-1 text-primary"></i> support@techstore.vn</div>
+                <div class="small"><i class="bi bi-telephone me-1 text-primary"></i> 1900 1234 (8:00 - 22:00)</div>
+                <div class="small"><i class="bi bi-geo-alt me-1 text-primary"></i> 123 Đường Láng, Đống Đa, Hà Nội</div>
+                <div class="small"><i class="bi bi-clock me-1 text-primary"></i> Thứ 2 - Chủ Nhật: 8:00 - 22:00</div>
+            </div>
+            <div class="col-md-6 col-lg-2">
+                <h6>Kết Nối</h6>
+                <div class="d-flex flex-wrap gap-3 fs-5">
+                    <a href="#"><i class="bi bi-facebook"></i></a>
+                    <a href="#"><i class="bi bi-instagram"></i></a>
+                    <a href="#"><i class="bi bi-youtube"></i></a>
+                    <a href="#"><i class="bi bi-tiktok"></i></a>
+                    <a href="#"><i class="bi bi-chat-dots"></i></a>
+                </div>
+                <p class="small text-white-50 mt-3">Kết nối với chúng tôi để nhận ưu đãi mới nhất</p>
+            </div>
+        </div>
+    </div>
+    <div class="border-top border-light border-opacity-10">
+        <div class="container py-3 d-flex justify-content-between flex-wrap gap-2 small">
+            <span>TechStore - Trải nghiệm mua sắm công nghệ chuyên nghiệp.</span>
+            <span class="footer-warning">Phiên bản giao diện tiếng Việt</span>
+        </div>
+    </div>
+</footer>
+
+<div id="loadingOverlay" class="loading-overlay d-none" aria-hidden="true">
+    <div class="spinner-border text-light" role="status"></div>
+    <span class="ms-2">Đang tải dữ liệu...</span>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="appToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-body">Action completed.</div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>
